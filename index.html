@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quote Clock — The Buyer's Edge</title>
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1a1a1a}h1{line-height:1.2}fieldset{margin:1rem 0}label{display:block;margin:.5rem 0}.out{border:2px solid #333;padding:1rem;margin:1rem 0}small{color:#555}</style></head>
+<body>
+<h1>Quote Clock</h1>
+<p><small>From The Buyer's Edge. Last updated December 20, 2026. Free, no signup, nothing you enter leaves this page.</small></p>
+<p>A supplier quote carries an expiry date. The work that has to happen before the purchase order goes out — checking the quote, getting it approved, releasing the order — takes days of its own. When those internal days run past the expiry date, the price is no longer agreed. The buyer finds out at order time, and the negotiation restarts from a weaker spot. Quote Clock does the one piece of arithmetic that prevents that surprise: it adds your internal days to today's date and shows how much buffer is left before the quote expires.</p>
+<p>Supplier timing is the pressure behind this. In Netstock's 2026 survey of more than 150 small and medium-sized businesses, 77 percent named supplier lead time among their leading challenges, and swings in lead time were the single most-cited factor in inventory planning. A quote that expires while it waits for approval adds a second, avoidable timing problem on top of the first one. Small businesses often route a quote through one person who is also doing three other jobs, so the approval days are the easiest days to lose. Medium-sized businesses have more approvers, and each handoff adds a day the expiry date does not move for.</p>
+<form id="f">
+<fieldset><legend>The dates and the internal days</legend>
+<label>Start date (usually today) <input type="date" id="startDate"></label>
+<label>Quote expiry date (printed on the quote) <input type="date" id="expiryDate"></label>
+<label>Days to evaluate the quote <input type="number" id="evaluationDays" min="0" step="1" value="3"></label>
+<label>Days to get it approved <input type="number" id="approvalDays" min="0" step="1" value="4"></label>
+<label>Days to release the purchase order after approval <input type="number" id="releaseDays" min="0" step="1" value="2"></label>
+</fieldset>
+<button type="button" id="go">Check the buffer</button>
+</form>
+<div class="out" id="out" aria-live="polite">Enter the dates and day counts above and press Check the buffer.</div>
+<h2>Worked example</h2>
+<p>A steel quote arrives on December 20, 2026 and expires on January 9, 2027 — twenty days of validity. Evaluation takes 5 days, approval takes 7, and releasing the order takes 3. That is 15 internal days, so the order lands on January 4, 2027, with 5 days of buffer. The verdict is in window. Now change one fact: approval slips to 13 days over a holiday week. Internal days become 21, the order lands on January 10, and the buffer is minus one day. The price expired the day before the order went out — which is exactly when a written extension, asked for on December 20 instead of January 10, would have cost nothing.</p>
+<h2>Questions</h2>
+<p><strong>What should I do when the buffer is negative?</strong> Ask the supplier for a written extension before the expiry date, naming the new date you need, or shorten the internal path — a pre-agreed approval limit, for example, so a routine quote does not wait for a full review. Do not assume a verbal assurance at order time will hold the price.</p>
+<p><strong>Does an in-window result guarantee the price?</strong> No. It shows the order date falls inside the validity window on the day counts you entered. The quote's own terms, material surcharges, and any conditions printed on it still apply, and day counts are estimates — recheck if approval slips.</p>
+<p><strong>What does this tool not do?</strong> It does not read your quote, connect to your ERP system, contact a supplier, or store anything. Every number here is one you typed in, and the arithmetic is shown in the result so you can check it yourself.</p>
+<p><small>This is a planning aid, not professional, legal, or financial advice. Quote terms are set by the quote itself and the supplier who issued it.</small></p>
+<script src="core.js"></script>
+<script>
+document.getElementById('go').addEventListener('click', function () {
+  var r = window.QuoteClock.evaluate({
+    startDate: document.getElementById('startDate').value,
+    expiryDate: document.getElementById('expiryDate').value,
+    evaluationDays: document.getElementById('evaluationDays').value,
+    approvalDays: document.getElementById('approvalDays').value,
+    releaseDays: document.getElementById('releaseDays').value
+  });
+  var out = document.getElementById('out');
+  if (r.verdict === 'INCOMPLETE') { out.textContent = r.headline; return; }
+  out.textContent = r.verdict + ' — ' + r.headline + ' Internal days: ' + r.internalDays + '. Projected order date: ' + r.projectedDate + '. Buffer before expiry: ' + r.bufferDays + ' day(s). Days from start to expiry: ' + r.daysLeft + '.';
+});
+</script>
+</body></html>
